@@ -1,0 +1,27 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gocritic
+    - misspell
+    - noctx
+    - revive
+  settings:
+    misspell:
+      locale: US
+  exclusions:
+    presets:
+      # errcheck should not report Close and Print calls, for example defer resp.Body.Close().
+      - std-error-handling
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/salehsedghpour/fibonacci-api
