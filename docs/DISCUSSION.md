@@ -23,4 +23,5 @@
 - Add a readiness endpoint and a delay before `Shutdown`. Then a load balancer stops sending traffic before the server stops.
 - Add metrics: request count, latency and status per route.
 - Add rate limiting per client, or a limit on concurrent requests.
+- Publish the image from CI to a registry with a version tag, for amd64 and arm64.
 - Add a Kubernetes manifest with CPU and memory limits and probes on `/healthz`.

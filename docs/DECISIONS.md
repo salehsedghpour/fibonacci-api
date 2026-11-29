@@ -55,6 +55,15 @@ Rough cost of `math/big` plus `encoding/json`, one-off runs on an Apple M1:
 
 No readiness endpoint or drain delay. They only help behind a load balancer, and requests are short.
 
+## Container
+
+- The image uses distroless `static-debian13:nonroot`. It has no shell and no package manager, and it runs as user 65532. The image is 3.5 MB compressed (the pull size) and 15.5 MB on disk.
+- `CGO_ENABLED=0` makes a static binary, so it runs on distroless static.
+- Base images are pinned by tag and digest. Renovate updates the digests.
+- There is no `USER` line. The image already uses the number 65532, so Kubernetes `runAsNonRoot` can check it. A name like `nonroot` would fail that check.
+- There is no `HEALTHCHECK`. The image has no shell or curl. The orchestrator probes `/healthz`.
+- `make check-go-version` runs in CI. Renovate does not keep the `go` line in `go.mod` and the Dockerfile tag in step.
+
 ## Other decisions
 
 - The binary uses only the Go standard library. There are no runtime dependencies to update or check for security problems.

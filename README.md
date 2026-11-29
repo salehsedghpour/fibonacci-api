@@ -41,6 +41,19 @@ $ curl 'localhost:8080/api/v1/fibonacci?n=100&format=string'
 
 `format=string` returns the numbers as strings. Use it for values above 2^53 in JavaScript.
 
+## Docker
+
+```sh
+make docker
+docker run --rm -p 8080:8080 fibonacci-api
+```
+
+Set a config value with `-e`:
+
+```sh
+docker run --rm -p 8080:8080 -e FIBONACCI_MAX_N=500 fibonacci-api
+```
+
 ## API docs
 
 Open http://localhost:8080/docs. The spec is at http://localhost:8080/openapi.json.
@@ -65,6 +78,7 @@ A bad value is an error. The server prints it and exits 1.
 |---|---|---|
 | unit | config, service, handlers, fuzz seeds | `make test` |
 | integration | routes and logging over real HTTP (`httptest.NewServer`) | `make test` |
+| functional | curl against the binary and the container, and a clean `docker stop` | `make functional` (needs Docker) |
 
 Fuzz test and benchmark:
 
