@@ -13,6 +13,7 @@
 ## Limitations
 
 - JavaScript reads JSON numbers as float64, so integers above 2^53 = 9007199254740992 may change. F(79) = 14472334024676221 is the first value above it, and JavaScript reads it as 14472334024676220. So with `format=number`, a JavaScript client gets wrong values from n=80. `format=string` keeps them exact.
+- `/docs` needs internet to load Swagger UI. The API and `/openapi.json` work offline.
 - ServeMux writes its own 404 (unknown path) and 405 (wrong method, with an `Allow` header) as `text/plain`, not problem+json.
 - `WriteTimeout` makes writes fail and closes the connection, but the handler runs until it returns. The loop does not check `r.Context()`. The log still shows status 200.
 - Config only checks that `FIBONACCI_MAX_N` is positive. There is no upper bound. The response size grows with n² (10.5 MB at n=10,000, 1 GB at n=100,000), and the time grows much faster (73 ms at n=10,000, 34 s at n=100,000). `json.Encoder` builds the whole response in memory before it writes. A much larger limit needs streaming JSON, a context check in the loop, and a limit on concurrent requests.

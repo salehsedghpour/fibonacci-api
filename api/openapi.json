@@ -1,0 +1,92 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "fibonacci-api",
+    "version": "1.0.0",
+    "description": "Returns the first n Fibonacci numbers as JSON.",
+    "license": { "name": "MIT", "identifier": "MIT" }
+  },
+  "servers": [{ "url": "/" }],
+  "security": [],
+  "paths": {
+    "/api/v1/fibonacci": {
+      "get": {
+        "operationId": "getFibonacci",
+        "summary": "First n Fibonacci numbers",
+        "parameters": [
+          {
+            "name": "n",
+            "in": "query",
+            "required": true,
+            "description": "How many numbers to return. The largest value is FIBONACCI_MAX_N (default 1000). The value must be a plain decimal number: +5, 007 and -0 are rejected.",
+            "schema": { "type": "integer", "minimum": 0 }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "description": "Use string for values above 2^53 in JavaScript.",
+            "schema": { "type": "string", "enum": ["number", "string"], "default": "number" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The numbers, starting from 0.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] }
+                },
+                "example": [0, 1, 1, 2, 3]
+              }
+            }
+          },
+          "400": {
+            "description": "The query is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": { "$ref": "#/components/schemas/Problem" },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "n must not be negative"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "getHealthz",
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "The process is running.",
+            "content": {
+              "text/plain": {
+                "schema": { "type": "string" },
+                "example": "ok"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "status": { "type": "integer" },
+          "detail": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -9,6 +9,7 @@ compose -> internal/config
 compose -> internal/handler
 compose -> internal/domain (routes)
 compose -> internal/service
+compose -> api (spec)
 internal/handler -> internal/service
 internal/handler -> internal/domain (errors)
 internal/service -> internal/domain (errors)

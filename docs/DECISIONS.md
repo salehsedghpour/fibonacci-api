@@ -65,3 +65,11 @@ No readiness endpoint or drain delay. They only help behind a load balancer, and
 - There are no mocks. The service has no outside calls and is fast, so handler tests use the real one. Mocks make sense when there is an outside client, like a database or an HTTP API.
 - There is no `http.TimeoutHandler`. It does not stop the handler. It only stops waiting and sends an HTML 503, so the CPU and memory are still used. `FIBONACCI_MAX_N` is what keeps each request short.
 - There is no cache. Most of the time goes to JSON encoding, not to the additions. A useful cache would have to store the encoded response for every n, and that needs a lot of memory.
+- The spec is written by hand in `api/openapi.json` and embedded in the binary. A test checks that every documented path is served.
+- Swagger UI comes from jsDelivr with an exact version and SRI hashes. The binary stays small and has no web assets to update. The browser refuses the files if they change.
+- Renovate does not update the Swagger UI version, because the hashes must change with it. To update by hand: change the version in `internal/handler/docs.html`, then run these two commands and paste the new hashes.
+
+  ```sh
+  curl -sL https://cdn.jsdelivr.net/npm/swagger-ui-dist@<version>/swagger-ui.css | openssl dgst -sha384 -binary | openssl base64 -A
+  curl -sL https://cdn.jsdelivr.net/npm/swagger-ui-dist@<version>/swagger-ui-bundle.js | openssl dgst -sha384 -binary | openssl base64 -A
+  ```

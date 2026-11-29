@@ -41,6 +41,12 @@ $ curl 'localhost:8080/api/v1/fibonacci?n=100&format=string'
 
 `format=string` returns the numbers as strings. Use it for values above 2^53 in JavaScript.
 
+## API docs
+
+Open http://localhost:8080/docs. The spec is at http://localhost:8080/openapi.json.
+
+`/docs` loads Swagger UI from a CDN, so it needs internet.
+
 ## Configuration
 
 | env | default | meaning |

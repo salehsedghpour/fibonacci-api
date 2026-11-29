@@ -7,4 +7,6 @@ const (
 
 	RouteHealthz   = "/healthz"
 	RouteFibonacci = BaseAPIV1 + "/fibonacci"
+	RouteOpenAPI   = "/openapi.json"
+	RouteDocs      = "/docs"
 )
