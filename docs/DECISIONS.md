@@ -64,6 +64,13 @@ No readiness endpoint or drain delay. They only help behind a load balancer, and
 - There is no `HEALTHCHECK`. The image has no shell or curl. The orchestrator probes `/healthz`.
 - `make check-go-version` runs in CI. Renovate does not keep the `go` line in `go.mod` and the Dockerfile tag in step.
 
+## Release
+
+- Images are built only from a `v*` tag, never from every push.
+- Tags are `vX.Y.Z`, `vX.Y` and `vX`. There is no `latest`, so users pin a version.
+- amd64 and arm64 come from the same Dockerfile. arm64 builds under QEMU. It is slow, but it needs no Dockerfile change, and releases are rare.
+- The workflow uses `GITHUB_TOKEN` with `packages: write`, so there are no secrets to manage.
+
 ## Other decisions
 
 - The binary uses only the Go standard library. There are no runtime dependencies to update or check for security problems.

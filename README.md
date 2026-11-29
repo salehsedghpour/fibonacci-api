@@ -54,6 +54,22 @@ Set a config value with `-e`:
 docker run --rm -p 8080:8080 -e FIBONACCI_MAX_N=500 fibonacci-api
 ```
 
+## Release
+
+Cut a release. CI builds amd64 and arm64 images and pushes them to `ghcr.io/salehsedghpour/fibonacci-api`.
+
+```sh
+git tag -s v1.0.0 -m v1.0.0 && git push origin v1.0.0
+```
+
+Run a released image:
+
+```sh
+docker run --rm -p 8080:8080 ghcr.io/salehsedghpour/fibonacci-api:v1.0.0
+```
+
+There is no `latest` tag, so pin a version.
+
 ## API docs
 
 Open http://localhost:8080/docs. The spec is at http://localhost:8080/openapi.json.
