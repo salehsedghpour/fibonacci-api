@@ -3,5 +3,8 @@ package domain
 
 // Route paths. The HTTP method is set in compose.go.
 const (
-	RouteHealthz = "/healthz"
+	BaseAPIV1 = "/api/v1"
+
+	RouteHealthz   = "/healthz"
+	RouteFibonacci = BaseAPIV1 + "/fibonacci"
 )

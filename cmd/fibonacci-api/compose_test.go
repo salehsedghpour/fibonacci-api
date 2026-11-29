@@ -8,11 +8,13 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/salehsedghpour/fibonacci-api/internal/config"
 )
 
 func TestCompose(t *testing.T) {
 	var logs bytes.Buffer
-	srv := httptest.NewServer(compose(slog.New(slog.NewJSONHandler(&logs, nil))))
+	srv := httptest.NewServer(compose(slog.New(slog.NewJSONHandler(&logs, nil)), &config.Config{MaxN: 1000}))
 	defer srv.Close()
 
 	tests := []struct {
@@ -21,6 +23,7 @@ func TestCompose(t *testing.T) {
 		want   int
 	}{
 		{http.MethodGet, "/healthz", http.StatusOK},
+		{http.MethodGet, "/api/v1/fibonacci?n=5", http.StatusOK},
 		{http.MethodPost, "/healthz", http.StatusMethodNotAllowed},
 		{http.MethodGet, "/nope", http.StatusNotFound},
 	}
