@@ -1,5 +1,9 @@
 # Decisions
 
+See also: [Architecture](ARCHITECTURE.md), [Discussion](DISCUSSION.md), [README](../README.md).
+
+Most tables are keyed by an example request, like `n=007`. The `TestGet` cases in `internal/handler/fibonacci_test.go` use the same names as the Input table. Search for a row's request to find its test.
+
 ## Input
 
 | request | response | why |
@@ -12,7 +16,7 @@
 | `n=-0` | `400 n must be a plain decimal number` | same check |
 | `n=abc` | `400 n must be an integer` | not a number |
 | `n=5&n=5` | `400 n must be given once` | no guessing which value is meant |
-| no `n` | `400 n is required` | there is no default |
+| no query | `400 n is required` | there is no default |
 | `n=1001` | `400 n is too large: max is 1000` | the limit is `FIBONACCI_MAX_N`. It is checked before any work |
 
 ## Large numbers
@@ -20,7 +24,7 @@
 | request | response | why |
 |---|---|---|
 | `n=94` | the last value is F(93) = 12200160415121876738 | the largest value that fits in uint64 |
-| `n=95` | the last value is F(94) = 19740274219868223167 | it does not fit in uint64, so the service uses `math/big` |
+| `n=95` | the last value is F(94) = 19740274219868223167 | it does not fit in uint64. The service uses `math/big` for every value, so there is no overflow |
 | `n=80` | F(79) = 14472334024676221 is a JSON number | it is above 2^53 = 9007199254740992, so JavaScript loses precision |
 | `n=80&format=string` | the same values as strings | a string keeps every digit |
 
@@ -74,8 +78,12 @@ No readiness endpoint or drain delay. They only help behind a load balancer, and
 ## Other decisions
 
 - The binary uses only the Go standard library. There are no runtime dependencies to update or check for security problems.
-- Logs use `log/slog` with JSON output. It is in the standard library, so a small standalone service needs no runtime dependency for logging. If the service needs zap later, `zapslog` is the bridge.
+- Logs use `log/slog` with JSON output.
+  - Talos has `tools/loglinter`. It disallows `log/slog` imports unless they are allowlisted, and its other checks are for zap.
+  - Here slog is a deliberate choice for a small standalone service with no runtime dependencies.
+  - If the service needs zap later, `zapslog` is the bridge.
 - Tests use testify (`require`), the same style as Sidero's repos. It is a test-only dependency, so the binary does not include it.
+- There is no Kubernetes manifest. The service ships as a container image. Limits and probes depend on the cluster. [In production](DISCUSSION.md#in-production) lists a manifest as a next step.
 - Config comes only from environment variables. This is a server, not a command line tool, and containers set env vars easily.
 - `compose.go` builds the service and handlers and registers the routes. The service holds the Fibonacci logic, and the handler only reads the request and writes the response. So each part can be tested alone.
 - There are no mocks. The service has no outside calls and is fast, so handler tests use the real one. Mocks make sense when there is an outside client, like a database or an HTTP API.
