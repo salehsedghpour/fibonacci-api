@@ -82,3 +82,5 @@ No readiness endpoint or drain delay. They only help behind a load balancer, and
   curl -sL https://cdn.jsdelivr.net/npm/swagger-ui-dist@<version>/swagger-ui.css | openssl dgst -sha384 -binary | openssl base64 -A
   curl -sL https://cdn.jsdelivr.net/npm/swagger-ui-dist@<version>/swagger-ui-bundle.js | openssl dgst -sha384 -binary | openssl base64 -A
   ```
+
+- vegeta runs the load test with `go run` at a pinned version, so it is not a module dependency. The load test is not in CI, because shared CI runners give noisy numbers.

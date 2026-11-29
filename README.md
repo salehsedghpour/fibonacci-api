@@ -86,3 +86,30 @@ Fuzz test and benchmark:
 go test -run='^$' -fuzz=FuzzFibonacciN -fuzztime=30s ./internal/handler
 go test -run='^$' -bench=. ./internal/handler
 ```
+
+## Load test
+
+Start the server with `FIBONACCI_LOG_LEVEL=warn make run`. One log line per request costs time at high rates.
+
+In a second terminal:
+
+```sh
+make loadtest
+```
+
+Change the rate and duration with env vars:
+
+```sh
+RATE=1000 DURATION=30s make loadtest
+```
+
+The defaults are 200 requests per second for 10s. Each request uses `n=1000`, the largest n allowed by default, so it is the worst case.
+
+vegeta runs with `go run` at the version in `scripts/loadtest.sh`, so you install nothing.
+
+| rate | duration | p50 | p95 | p99 | max | success |
+|---|---|---|---|---|---|---|
+| 200/s | 10s | 1.07 ms | 1.88 ms | 13.17 ms | 46.61 ms | 100% |
+| 1000/s | 10s | 0.70 ms | 1.04 ms | 22.98 ms | 66.80 ms | 100% |
+
+Measured with vegeta v12.13.0 on an Apple M1, server with `FIBONACCI_LOG_LEVEL=warn`.

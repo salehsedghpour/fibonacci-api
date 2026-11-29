@@ -1,6 +1,6 @@
 GOLANGCI_LINT_VERSION := $(shell cat .golangci-lint-version)
 
-.PHONY: build run test cover lint check-go-version docker functional
+.PHONY: build run test cover lint check-go-version docker functional loadtest
 
 build:
 	go build -o bin/fibonacci-api ./cmd/fibonacci-api
@@ -28,3 +28,6 @@ docker:
 
 functional: build docker
 	test/functional.sh
+
+loadtest:
+	scripts/loadtest.sh
